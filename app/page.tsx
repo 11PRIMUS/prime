@@ -136,7 +136,7 @@ export default function Page() {
                 <a href="https://www.kaggle.com/primus11" target="_blank" rel="noopener noreferrer" className={`inline-flex items-center gap-1 transition-colors ${isDark ? "text-[#8ed26f] hover:text-[#a4de8a]" : "text-blue-600 hover:text-blue-700"}`}>
                   Kaggle <span aria-hidden="true">↗</span>
                 </a>
-                <a href="https://drive.google.com/file/d/1wmuI4PQagkfBn9kczkMjtX8eyHBJQljI/view?usp=sharing" target="_blank" rel="noopener noreferrer" className={`inline-flex items-center gap-1 transition-colors ${isDark ? "text-[#8ed26f] hover:text-[#a4de8a]" : "text-blue-600 hover:text-blue-700"}`}>
+                <a href="https://drive.google.com/file/d/1sy--HF8HuqE0nBt8XB5hkmQVyJ3FXaKy/view?usp=sharing" target="_blank" rel="noopener noreferrer" className={`inline-flex items-center gap-1 transition-colors ${isDark ? "text-[#8ed26f] hover:text-[#a4de8a]" : "text-blue-600 hover:text-blue-700"}`}>
                   Resume <span aria-hidden="true">↗</span>
                 </a>
               </div>
@@ -226,7 +226,7 @@ export default function Page() {
             <ul className={`mt-4 space-y-3 ${isDark ? "text-[#c8bca5]" : "text-[#64615b]"}`}>
               <li className={`border-l-2 pl-4 transition-colors ${isDark ? "border-[#2e3a31] hover:border-[#8ed26f]" : "border-[#cfceb5] hover:border-[#8c8779]"}`}>
                 <span className={`font-medium ${isDark ? "text-[#e6dcc8]" : "text-[#2f3134]"}`}>AI Engineer Intern</span> @ Oxlo.ai{" "}
-                <span className={`text-lg ${isDark ? "text-[#95a089]" : "text-[#8c8779]"}`}>[april 26&apos; - present&apos;]</span>
+                <span className={`text-lg ${isDark ? "text-[#95a089]" : "text-[#8c8779]"}`}>[april 26&apos; - july 26&apos;]</span>
               </li>
               <li className={`border-l-2 pl-4 transition-colors ${isDark ? "border-[#2e3a31] hover:border-[#8ed26f]" : "border-[#cfceb5] hover:border-[#8c8779]"}`}>
                 <span className={`font-medium ${isDark ? "text-[#e6dcc8]" : "text-[#2f3134]"}`}>Machine Learning Intern</span> @ AlaricTech{" "}
@@ -250,6 +250,47 @@ export default function Page() {
           <section>
             <h2 className={`text-2xl font-semibold ${isDark ? "text-[#e6dcc8]" : "text-[#2f3134]"}`}>Projects</h2>
             <ul className={`mt-4 space-y-4 ${isDark ? "text-[#c8bca5]" : "text-[#64615b]"}`}>
+              <li>
+                <a
+                  href="https://pypi.org/project/oc-rox/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`font-semibold transition-colors ${isDark ? "text-[#e6dcc8] hover:text-[#8ed26f]" : "text-[#2f3134] hover:text-[#7b6f57]"}`}
+                >
+                  oc-rox
+                </a>
+                <ul className="mt-1 text-base">
+                  <li>control and manage opencode sessions from your own telegram bot. </li>
+                  <li>orchestrates persistent agent session inside tmux for easier control from telegram.</li>
+                </ul>
+              </li>
+              <li>
+                <a
+                  href="https://aalok-p.github.io/mini_ghost/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`font-semibold transition-colors ${isDark ? "text-[#e6dcc8] hover:text-[#8ed26f]" : "text-[#2f3134] hover:text-[#7b6f57]"}`}
+                >
+                  mini_ghost
+                </a>
+                <ul className="mt-1 text-base">
+                  <li>Extract production LLM prompts from SigNoz, replay them against cheaper.</li>
+                  <li>mini_ghost turns SigNoz from a passive cost tracker into an active cost optimizer.</li>
+                </ul>
+              </li>
+              <li>
+                <a
+                  href="https://career-compassos.lovable.app/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`font-semibold transition-colors ${isDark ? "text-[#e6dcc8] hover:text-[#8ed26f]" : "text-[#2f3134] hover:text-[#7b6f57]"}`}
+                >
+                  carrer compass OS
+                </a>
+                <ul className="mt-1 text-base">
+                  <li>resume auditor and optimizer for a particular job description.</li>
+                </ul>
+              </li>
               <li>
                 <a
                   href="https://aaloksan-kernel.hf.space/ui/"

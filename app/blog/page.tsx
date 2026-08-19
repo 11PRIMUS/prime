@@ -6,6 +6,13 @@ import Link from "next/link"
 
 const blogPosts: Array<{ title: string; href: string; date: string; description?: string }> = [
   {
+    title: "mini_ghost (check your ai bills)",
+    href: "https://aaloklogs.substack.com/p/my-ai-bill-went-negative-and-it-cost?r=6rls0n&utm_campaign=post-expanded-share&utm_medium=web",
+    date: "27 july 2026",
+    description:
+      "mini_ghost is a shadow replay engine. It sits next to signoz and answer one question- for this specific prompt, is the cheap model good enoughh. Here is how it works. Every LLM call in rag system/ agentic services is traced with OpenTelemetry into SigNoz. Prompt, completion, tokens, cost, latency. All in clickhouse. I wrote a small module that queries those traces by service names and pulls out the prompt. Then I send that same prompt to cheaper models though a provider of choice",
+  },
+  {
     title: "Watcher - GPU health coach",
     href: "https://open.substack.com/pub/aaloklogs/p/watcher-gpu-health-coach?r=6rls0n&utm_campaign=post&utm_medium=web",
     date: "05 apr 2026",
