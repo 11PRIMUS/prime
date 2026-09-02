@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef } from "react"
 import { Moon, Sun } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
@@ -25,6 +25,93 @@ type GithubData = {
     followers: number
   }
   repos: GithubRepo[]
+  contributions: { date: string; level: number }[]
+}
+
+const CELL = 10
+const GAP = 2
+const LABEL_WIDTH = 28
+
+function ContributionGraph({ contributions, isDark }: { contributions: { date: string; level: number }[]; isDark: boolean }) {
+  const today = new Date()
+  const endDate = new Date(today)
+  endDate.setDate(today.getDate() - today.getDay())
+  const startDate = new Date(endDate)
+  startDate.setDate(endDate.getDate() - 52 * 7 + 1)
+  startDate.setDate(startDate.getDate() - startDate.getDay())
+
+  const dateMap = new Map(contributions.map((c) => [c.date, c.level]))
+
+  const cols = 53
+  const rows = 7
+  const cellAndGap = CELL + GAP
+  const graphW = cols * cellAndGap - GAP
+  const W = LABEL_WIDTH + graphW
+  const H = rows * cellAndGap + 16
+
+  const months: { label: string; x: number }[] = []
+  for (let c = 0; c < cols; c++) {
+    const d = new Date(startDate)
+    d.setDate(d.getDate() + c * 7)
+    if (d.getDate() <= 7) {
+      months.push({ label: d.toLocaleString("default", { month: "short" }), x: LABEL_WIDTH + c * cellAndGap })
+    }
+  }
+
+  const dayLabels = ["", "Mon", "", "Wed", "", "Fri", ""]
+
+  const emptyColor = isDark ? "#1e2933" : "#ebedf0"
+  const levelColors = isDark
+    ? ["#1e2933", "#3d1f5c", "#5c2d8e", "#8b4fc4", "#b388ff"]
+    : ["#ebedf0", "#9be9a8", "#40c463", "#30a14e", "#216e39"]
+
+  function formatDate(d: Date) {
+    return d.toISOString().slice(0, 10)
+  }
+
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} className="h-[85px] w-[300%] max-w-none">
+      {months.map((m) => (
+        <text key={m.label} x={m.x} y={10} className={`text-[9px] ${isDark ? "fill-[#95a089]" : "fill-[#8c8779]"}`}>
+          {m.label}
+        </text>
+      ))}
+      {dayLabels.map((label, i) => (
+        <text
+          key={i}
+          x={0}
+          y={20 + i * (CELL + GAP) + CELL / 2}
+          className={`text-[9px] ${isDark ? "fill-[#95a089]" : "fill-[#8c8779]"}`}
+          dominantBaseline="central"
+        >
+          {label}
+        </text>
+      ))}
+      {Array.from({ length: cols }, (_, col) =>
+        Array.from({ length: rows }, (_, row) => {
+          const d = new Date(startDate)
+          d.setDate(d.getDate() + col * 7 + row)
+          const key = formatDate(d)
+          const level = dateMap.get(key) ?? 0
+          const x = LABEL_WIDTH + col * cellAndGap
+          const y = 16 + row * cellAndGap
+          return (
+            <rect
+              key={`${col}-${row}`}
+              x={x}
+              y={y}
+              width={CELL}
+              height={CELL}
+              rx={2}
+              fill={levelColors[level] ?? emptyColor}
+            >
+              <title>{`${level} contributions on ${key}`}</title>
+            </rect>
+          )
+        })
+      )}
+    </svg>
+  )
 }
 
 export default function Page() {
@@ -34,10 +121,39 @@ export default function Page() {
   })
   const [githubData, setGithubData] = useState<GithubData | null>(null)
   const [githubError, setGithubError] = useState<string | null>(null)
+  const contribRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     window.localStorage.setItem("theme", isDark ? "dark" : "light")
   }, [isDark])
+
+  useEffect(() => {
+    if (contribRef.current) {
+      const container = contribRef.current
+      container.scrollLeft = container.scrollWidth - container.clientWidth
+    }
+  }, [githubData])
+
+  useEffect(() => {
+    const container = contribRef.current
+    if (!container) return
+
+    const handleScroll = () => {
+      const contentWidth = 85 * (LABEL_WIDTH + (53 * (CELL + GAP) - GAP)) / (7 * (CELL + GAP) + 16)
+      const blankMargin = (container.scrollWidth - contentWidth) / 2
+      const minScroll = blankMargin
+      const maxScroll = blankMargin + contentWidth - container.clientWidth
+
+      if (container.scrollLeft < minScroll) {
+        container.scrollLeft = minScroll
+      } else if (container.scrollLeft > maxScroll) {
+        container.scrollLeft = maxScroll
+      }
+    }
+
+    container.addEventListener("scroll", handleScroll, { passive: false })
+    return () => container.removeEventListener("scroll", handleScroll)
+  }, [githubData])
 
   useEffect(() => {
     let active = true
@@ -142,20 +258,20 @@ export default function Page() {
               </div>
             </div>
             <div className={`rounded-2xl p-6 shadow-sm ${isDark ? "border border-[#2e3a31] bg-[#1a2228]" : "border border-[#cfceb5] bg-[#f5f5dc]"}`}>
-              <p className={`text-xs uppercase tracking-[0.3em] ${isDark ? "text-[#8ed26f]" : "text-[#8c8779]"}`}>Highlights</p>
-              <div className="mt-4 grid gap-3">
-                <div className={`flex items-center justify-between rounded-xl px-4 py-3 ${isDark ? "border border-[#2e3a31] bg-[#12181d]" : "border border-[#c1bda7] bg-[#f3efd5]"}`}>
-                  <span className={`text-base ${isDark ? "text-[#c8bca5]" : "text-[#8c8779]"}`}>Public repos</span>
-                  <span className={`text-lg font-semibold ${isDark ? "text-[#e6dcc8]" : "text-[#2f3134]"}`}>
-                    {githubData ? githubData.user.public_repos : "—"}
-                  </span>
-                </div>
-                <div className={`flex items-center justify-between rounded-xl px-4 py-3 ${isDark ? "border border-[#2e3a31] bg-[#12181d]" : "border border-[#c1bda7] bg-[#f3efd5]"}`}>
-                  <span className={`text-base ${isDark ? "text-[#c8bca5]" : "text-[#8c8779]"}`}>Followers</span>
-                  <span className={`text-lg font-semibold ${isDark ? "text-[#e6dcc8]" : "text-[#2f3134]"}`}>
-                    {githubData ? githubData.user.followers : "—"}
-                  </span>
-                </div>
+              <p className={`tracking-[0.3em] ${isDark ? "text-[#8ed26f]" : "text-[#8c8779]"}`} style={{ fontSize: "0.800rem" }}>hire me, up for internship</p>
+              <div
+                ref={contribRef}
+                className="mt-4 overflow-x-auto"
+                style={{ scrollbarWidth: "none", msOverflowStyle: "none", overscrollBehaviorX: "contain" }}
+              >
+                {githubData?.contributions ? (
+                  <ContributionGraph
+                    contributions={githubData.contributions}
+                    isDark={isDark}
+                  />
+                ) : (
+                  <p className={`text-sm ${isDark ? "text-[#95a089]" : "text-[#8c8779]"}`}>loading...</p>
+                )}
               </div>
             </div>
           </section>
@@ -372,6 +488,18 @@ export default function Page() {
                 </a>
                 <p className="mt-1 text-base">an open-source project designed to help individuals learn and understand fundamental code implementations of various AI algorithms</p>
               </li>
+              <li>
+                <a
+                  href="https://github.com/aalok-p/wordpiece_tokenizer_game"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`font-semibold transition-colors ${isDark ? "text-[#e6dcc8] hover:text-[#8ed26f]" : "text-[#2f3134] hover:text-[#7b6f57]"}`}
+                >
+                  wordpiece_tokenizer_game
+                </a>
+                <p className="mt-1 text-base">mutated word puzzle game built around tokenization concepts.</p>
+              </li>
+              
             </ul>
           </section>
 
