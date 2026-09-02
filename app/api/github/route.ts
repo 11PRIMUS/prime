@@ -77,7 +77,7 @@ export async function GET() {
 
   const user = await userResponse.json()
 
-  let contributions: { date: string; level: number }[] = []
+  const contributions: { date: string; level: number }[] = []
   if (contribResponse.ok) {
     const html = await contribResponse.text()
     const matches = html.matchAll(/data-date="([^"]+)"[^<]*data-level="(\d)"/g)
